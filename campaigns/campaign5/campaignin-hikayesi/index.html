@@ -170,6 +170,18 @@
       transform:scaleX(0);transform-origin:left center;transition:transform .8s cubic-bezier(.22,1,.36,1) .5s;}
     .branch.revealed .branch-line{transform:scaleX(1);}
 
+    /* Ana hatta geri bağlanan yan hikaye: son node'dan sağa uzayan hat +
+       yukarı kıvrılan eğri + ana hattaki birleşme noktası. mergeAfterNode
+       verilen hatlarda JS (layoutBranches) yolu çizer. */
+    .branch.has-merge .branch-line{background:var(--bc);}
+    .branch-merge{position:absolute;left:0;top:0;overflow:visible;pointer-events:none;}
+    /* Hat çok uzun olduğu için (ekranlar boyu) çizim animasyonu yok: hangi
+       noktadan bakılırsa bakılsın hat görünür. */
+    .branch-merge path{fill:none;stroke:var(--bc);stroke-width:2;stroke-linecap:round;opacity:.55;}
+    .branch-merge-point{position:absolute;top:0;width:11px;height:11px;border-radius:50%;
+      background:var(--bc);border:2px solid rgba(4,6,10,.9);transform:translate(-50%,-50%);
+      animation:originPulse 3.2s ease-out 1.2s infinite;}
+
     .branch-head{position:relative;z-index:3;display:flex;align-items:center;gap:9px;white-space:nowrap;
       padding:.42rem .8rem;border-radius:4px;background:rgba(4,6,10,.94);border:1px solid var(--bc-dim);
       opacity:0;transform:translateX(-10px);
@@ -265,6 +277,7 @@
       .branch-line{transform:scaleX(1)!important;}
       .branch-origin{transform:translate(-50%,-50%) scale(1)!important;animation:none!important;}
       .branch-connector path{stroke-dashoffset:0!important;}
+      .branch-merge-point{animation:none!important;}
       .timeline-bar{transform:translateY(-50%) scaleX(1)!important;}
       *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;}
     }
@@ -1573,6 +1586,27 @@ const events = [
           <p><strong>[Sonuç.]</strong> Yaratıklar grotesk ve iğrenç görünümleriyle, kana susamış yırtıcıları andırıyordu. Keskin pençeleri ve korkunç dişleriyle avlarının üzerine atılıyor, acımasızca saldırıyorlardı. Fakat saldırılarının ardında sıradan bir vahşilikten çok daha fazlası vardı. Bu, rastgele gerçekleşmiş bir av değildi; her hareketleri, her dalışları ve her saldırıları sanki önceden belirlenmiş bir planın parçasıydı. Son Kıvılcım'ın karşısında yalnızca dört devasa yaratığın bulunması, ilk bakışta ciddi bir tehdit oluşturmuyordu. Ne kadar çarpık ve tehlikeli olurlarsa olsunlar, grubun savaş gücü karşısında galip gelmeleri pek mümkün görünmüyordu. Buna rağmen saldırıların zamanlaması ve yaratıkların davranışları, ortada çok daha büyük bir plan bulunduğunu hissettiriyordu. Çünkü bu yaratıklar buraya Son Kıvılcım'ı yenmek için gönderilmemişti. Onların asıl amacı, savaşın galibi olmak değildi. Bir şeyin önünü açmak, dikkatleri başka bir yöne çekmek ya da çok daha büyük bir tehdidin gelişine zemin hazırlamak için buradaydılar...</p>`
   },
   {
+    title:"Cesetleri İsteyen Figür",
+    date:"— 5 MAIUS M.S. 27 —", img:"img/Waldron Neryssa'nın Cesedinin Başında.png",
+    text:`<p><strong>[Başlangıç.]</strong> Grup yarasalarla mücadele etmeyi sürdürürken Orv, cesetlerin üzerini örttüğü noktanın başında insanı andıran bir silüetin belirdiğini fark etti. Figürün yüzü ve bedensel hatları, üzerinde taşıdığı koyu kırmızı, neredeyse siyaha çalan pelerinin kapüşonu altında tamamen gizlenmişti. Orv, bu kişinin ne zamandır orada bulunduğunu anlamaya çalışırken dikkatini figürün hareketlerine çevirdi.</p>
+          <p><strong>[Gelişmeler.]</strong> Figür, bir eliyle örtüyü hafifçe aralayarak havaya kaldırmış, diğer elini ise örtünün altına uzatmıştı. Sanki orada saklanan bir şeyi alıp götürmeye hazırlanıyordu. Bunu fark eden Orv'un içine bir anda panik ve öfke karışımı bir his doldu. Bir yandan yarasalarla mücadeleyi sürdürürken, diğer yandan sesini yükselterek emredercesine bağırdı: “Zephyr! O adamın peşine düş!”</p>
+          <p><strong>[Sonuç.]</strong> Zephyr'in de dikkatini o yöne çevirmesiyle birlikte, Orv'un bağırışını duyan herkes bir anlığına figürü fark etti. Ancak tüm bakışlar üzerine çevrildiği anda, pelerinli ve kapüşonlu silüet aniden kızıl bir duman bulutuna dönüştü. Duman, kuzeybatı yönündeki ağaçlık koruluğa doğru akmaya başladı. Rüzgârın önünde savrulan bir sis gibi, muntazam ve kesintisiz bir hızla ilerliyordu. Zephyr hiç vakit kaybetmeden peşine düştü. Çevikliğini kullanarak olabildiğince hızlandı ve kızıl dumanın ardından koşmaya başladı. Ancak Cecilia, Zephyr'in öfkeyle hareket ettiğinin ve bu hâliyle tek başına gitmemesi gerektiğinin farkındaydı. Ona seslenmek yerine Eclipse'e baktı. Eclipse'in bakışlarını yakalaması ve Cecilia'nın ne istediğini anlaması uzun sürmedi. Dört ayağının üzerine çöken Tabaxi, Zephyr'le arasındaki mesafeyi hızla kapatmak üzere son sürat koşmaya başladı. Böylece ikisi de kızıl duman hâlinde kaçan figürün peşine düştü. İkilinin son sürat koşmasının ardından bir süre sonra savaş bitmişti ama Zephyr ve Eclipse geri gelmemişti. Herkesin iyi durumda olduğundan emin olduktan sonra Orv da onların arkasından koşmaya başladı...</p>`
+  },
+  {
+    title:"Zephyr ve Eclipse'nin Waldron İle Yüzleşmesi",
+    date:"— 5 MAIUS M.S. 27 —", img:"img/Waldron.jpg",
+    text:`<p><strong>[Başlangıç.]</strong> Zephyr, son süratiyle kızıl sise dönüşmüş figürün peşinden ilerleyerek küçük bir koruluğu andıran açıklığa ulaştı. Hemen ardından kendisine yetişen Eclipse ile birlikte, sisin hangi yöne dağıldığını ve figürün nerede ortaya çıkacağını anlamaya çalıştılar. Zephyr'in öfkesi artık kontrol edilemez bir hâl almıştı. Sislerin ardında kim olursa olsun, buraya hangi amaçla gelmiş olursa olsun, onun için bunun bir önemi yoktu. Yerde yatanların cesetlerine, ölülerin huzuruna ve kutsallığına zarar vermişse bunun bedelini canıyla ödeyecekti. Bu düşünceyle, öfkesini gizlemeye dahi çalışmadan, sislerin içine doğru haykırdı ve karşısındakini ölümle tehdit etti. Bu tehdide kayıtsız kalınmadı. Zephyr'in ayaklarının dibinden ve koruluğun farklı noktalarından ince sis tabakaları yükselmeye başladı. Ağır ağır ilerleyen bu sisler, tek bir noktada birleşerek yoğunlaştı. Ardından, şekilsiz bulutun içinden insan silüetini andıran bir beden belirmeye başladı.</p>
+          <p><strong>[Gelişmeler.]</strong> Sislerin arasından nihayet bir adam ortaya çıktı. Kısa, beyaz saçları; neredeyse mermer kadar solgun, bembeyaz teni; geniş omuzları ve bir elfin kulaklarını andıran sivri kulaklarıyla ilk bakışta dahi sıradan bir insana benzemiyordu. Dudaklarının arasından görünen belirgin köpek dişleri ise bu tekinsiz görünümünü daha da pekiştiriyordu. Adam, Zephyr'in tehditlerine karşı sakinliğini bozmadan, buraya geliş amacının bu olmadığını söyledi. Yalnızca “küçük hanım” diye hitap ettiği birine ait olan bir şeyi temin etmek için geldiğini belirtti. Zephyr, bu ifadenin Neryssa'yı işaret ettiğini düşündü. Ancak adamın Neryssa'yı nereden tanıdığını ve onunla nasıl bir bağı olabileceğini bir türlü anlamlandıramıyordu. Karşısındaki varlığın görünümü ve davranışları, Zephyr'in zihninde giderek daha karanlık ihtimallerin şekillenmesine neden oluyordu. Bembeyaz teni, etrafına sinmiş kan kokusu, bir anda sise dönüşebilmesi ve dudaklarının arasından görünen köpek dişleri... Bütün bunlar, onun ölümün ardından yeniden yürümeye başlamış bir doğanın ürünü olabileceğini düşündürüyordu. Peder Paul'dan edindiği bilgiler ve Magnus Malus'ta işittiği anlatılar zihninde canlanırken, Zephyr karşısındaki adamın kimliğine dair bir çıkarımda bulundu. Ne var ki, birazdan dile getireceği ismin ne denli tehlikeli bir cüret olduğunu henüz bilmiyordu.</p>
+          <p><strong>[Sonuç.]</strong> Karşısındaki adamın bir başkasına hizmet etmek üzere buraya geldiğini düşünen Zephyr, şüphesini doğrudan dile getirdi: “Sen Morvath Sangrave'nin hizmetkârı mısın?” Bu sözlerin ardından adamın gözlerini bir anda kan bürüdü. Bakışları bütünüyle yırtıcı bir kırmızıya dönüştü; ancak yüzündeki ifade, bu korkunç değişime rağmen soğukluğunu korudu. Ardından Zephyr'e doğru, öfkesini bağırarak değil, buz gibi bir küçümsemeyle dışa vurarak konuştu: “Onun adını bir daha asla bu şekilde zikretmeyeceksin, seni böcek!” Sözleriyle birlikte büyülü gücünü Zephyr'in üzerine saldı. Ejderdoğan, bir anda görünmez bir kuvvetin baskısı altında kaldı; bedeni iradesine karşı boyun eğdirilmiş, hareket etme yetisi elinden alınmıştı. Karşısındaki varlığın ne denli tehlikeli olduğunu anında kavrayan Eclipse ise vakit kaybetmedi. Tabaxi çevikliğini ve düzenbaz reflekslerini kullanarak adama atıldı. Amacı, Zephyr'i esir alan büyüyü bozdurmak için saldırarak onun dikkatini dağıtmaktı. Ancak adamın karşılığı korkutucu bir güç gösterisi oldu. Postürünü dahi bozmadan, bir eliyle Zephyr'i olduğu yerde hareketsiz tutmayı sürdürürken diğer eliyle üzerine atılan Eclipse'i havada yakaladı. Parmakları Tabaxi'nin boğazına kenetlendi ve onu acımasızca sıkmaya başladı. Zephyr, bedenini kurtarmak için çırpınıyor, kendisini esir alan büyüye karşı bütün gücüyle direnmeye çalışıyordu. Fakat her hareket girişiminde kemiklerinin kırılacakmışçasına ezildiğini hissediyordu. Gözlerinin önünde, en yakın arkadaşlarından biri olan Eclipse'in boğulmaya başladığını görmek ise bu çaresizliği daha da dayanılmaz kılıyordu. Artık gururunu bir kenara bırakması gerekiyordu. Çünkü karşısındaki adamla yüzleşmekten çok daha acil bir mesele vardı: Eclipse'in hayatı, Zephyr'in vereceği karara bağlıydı.</p>`
+  },
+  {
+    title:"Sanguis-Velathri'ye Davetiye",
+    date:"— 5 MAIUS M.S. 27 —", img:"img/Sanguis-Velathri'ye Davetiye.png",
+    text:`<p><strong>[Başlangıç.]</strong> Zephyr, yaptığı hatanın ve telaffuz etmemesi gereken o ismin ne denli büyük bir anlam taşıdığının farkına yavaş yavaş varıyordu. Karşısındaki adamın gücü karşısında direnmenin hem kendisi hem de Eclipse için ölümcül sonuçlar doğurabileceğini anlamıştı. Arkadaşının hayatını kurtarabilmek adına gururunu bir kenara bırakmak ve Waldron'un üstünlüğünü kabul etmek zorundaydı. Zephyr'in boyun eğdiğini gören Waldron, Eclipse'i acımasızca ileriye doğru fırlattı. Ardından Zephyr'i hareketsiz bırakan büyüsünü sona erdirdi. Ancak onu serbest bırakması, tehdidin ortadan kalktığı anlamına gelmiyordu. Waldron, Zephyr'e söylemlerine dikkat etmesi gerektiğini soğuk ve sert bir tavırla hatırlattı. Kendini Waldron olarak tanıttıktan sonra, hizmet ettiği kişinin Lord Vendrell olduğunu açıkladı. Ardından, ikisinin de hayatının kendi lorduna ait olduğunu ve bu hayatların ne zaman devam edeceğine, ne zaman son bulacağına yalnızca onun karar verebileceğini dile getirdi: “İyi dinle, böcek. Bir daha ağzından çıkan sözlere dikkat edeceksin. Ben Waldron. Lord Vendrell'e hizmet ederim ve senin gibi mahlukların kimin karşısında durduğunu bilmesi gerekir. Senin de arkadaşının da hayatı Lord Vendrell'e aittir. Yaşamaya devam etmenize izin verdiği sürece nefes alırsınız; sonunuzu uygun gördüğü anda ise o nefes bir daha geri gelmez. Bunu sakın unutma.”</p>
+          <p><strong>[Gelişmeler.]</strong> Zephyr, yeniden nefes alabilecek hâle geldiğinde Waldron'un elinde tuttuğu küçük cam şişeyi fark etti. Şişenin içerisinde koyu kırmızı bir sıvı ve ona eşlik eden birkaç tel beyaz saç bulunuyordu. Zephyr'in ejder atalarından miras kalan içgüdüleri, zihninde Neryssa ile geçirdiği anılarla birleşti. Şişenin içindeki sıvının kokusunu tanımıştı. Bu, Neryssa'nın kanıydı. Bu farkındalık, Zephyr'in içinde henüz dinmemiş olan öfkeyi yeniden alevlendirdi. Ancak karşısındaki adamın gücü ve Eclipse'in az önce ölümün eşiğine gelmiş olması, ona yapabileceği pek bir şey bırakmıyordu. Waldron, Zephyr'in kendine gelmesini bekledikten sonra kısa ve buyurgan bir sesle ayağa kalkmasını emretti. Zephyr, bu emre uymak zorunda olduğunu bilerek, duyduğu hoşnutsuzluğu gizlemeye çalışmadan ayağa kalktı. Waldron, ardından ona bir mektup uzattı. Zephyr, bu davetiyeyi alırken karşısındaki adamın ne istediğini, Neryssa'nın kanını neden yanında taşıdığını ve bütün bunların arkasında ne olduğunu anlamaya çalışıyordu.</p>
+          <p><strong>[Sonuç.]</strong> Waldron, mektubu Zephyr'e teslim ederken sözlerini sürdürdü. Son Kıvılcım'ın artık Lord Vendrell'in davetlisi olduğunu, bu davetin de sıradan bir nezaket gösterisi olmadığını açıkça belirtti: “Son Kıvılcım, Lord Vendrell'in huzuruna davetlidir. Sanguis-Velathri'nin kapıları sizlere açılacak. Davetiyeyi kaybetmeyin. Lordumun çağrısına icabet etmeniz beklenecek. Bunun bir rica olmadığını anlamak için yeterince akıllı olduğunuzu umuyorum.” Zephyr, Waldron'a peş peşe sorular yöneltmeye çalıştı. Ancak adam, hiçbirine cevap verme zahmetine girmedi. Mektubu teslim ettikten sonra arkasında beliren kızıl yarık, daha önce gökyüzünden çıkan yarasaların ortaya çıktığı yarığı andırıyordu. Yarığın kenarlarında kızıl bir ışık titreşirken Waldron, en ufak bir tereddüt göstermeden ona doğru ilerledi ve içinden geçerek gözden kayboldu. Yarık da kısa süre sonra kapanarak geride yalnızca soğuk havayı ve açıklığın üzerine çöken tekinsiz sessizliği bıraktı. Eclipse, yere düştüğü noktada öksürükler içinde nefes almaya çalışıyordu. Waldron'un ortadan kaybolmasından yaklaşık yarım dakika sonra Orv olay yerine ulaştı. Ancak geldiğinde karşılaşmayı, tehdidi ve Waldron'un ayrılışını çoktan kaçırmıştı. Yaşananların ardından Zephyr ile Eclipse'in durumunu kontrol etti ve ikisini de yanına alarak grubun geri kalanının bulunduğu yere dönmek üzere harekete geçti.</p>`
+  },
+  {
     title:"Güncel Olaylar...",
     date:"— 5 MAIUS M.S. 27 —", img:"img/Druuthtikmorash Zephyr Kilbarum.jpg",
     text:`<p><strong>[Süregelen Hikâye.]</strong> Son Kıvılcım, kuzey yolculuğuna kararlılıkla devam ediyor; her oturum yeni bir sayfayı açıyor.</p>
@@ -1584,6 +1618,8 @@ const events = [
 /* ═══════════════ YAN HATLAR (BRANCH TIMELINES) ═══════════════
    afterNode : ana hattaki GÖRÜNEN node numarası. Yan hikaye, bu node ile
                bir sonrakinin tam ortasından ayrılır.
+   mergeAfterNode : (isteğe bağlı) yan hikayenin ana hatta geri bağlandığı
+               GÖRÜNEN node numarası; hat bu node ile bir sonrakinin ortasına bağlanır.
    row       : dikey satır — aynı satırdaki iki hat çakışmasın diye ayrı verilir.
    cover     : yan hikayenin KAPAK NODE'u — başlık rozetinin kendisi. {date,img,text}
                alır; üzerine gelince önizleme kartı açılır, tıklanınca one shot
@@ -1614,7 +1650,7 @@ const branches = [
   {
     code:'NS', tag:'Yan Hikaye',
     name:'Neryssa One Shot — Sanguis Velathri',
-    afterNode:89, row:0, color:'#c8565e',
+    afterNode:89, mergeAfterNode:143, row:0, color:'#c8565e',
     cover:{ date:TBD_DATE, img:"img/Sanguis Velathri.jpg", text:TBD_SUMMARY },
     events:[
       { title:"Sanguis-Velathri Kan Hisarı", date:TBD_DATE, img:"img/Sanguis Velathri Gerçek Formu.jpeg",
@@ -1690,7 +1726,7 @@ const branches = [
   {
     code:'TU', tag:'Yan Hikaye',
     name:'Theron One Shot — Underdark',
-    afterNode:92, row:1, color:'#9b7ad4',
+    afterNode:92, mergeAfterNode:145, row:1, color:'#9b7ad4',
     cover:{ date:"— 30 MARTUS M.S. 27 – 5 MAIUS M.S. 27 —", img:"img/Gnome Şehri Safir.jpg",
       text:`<p>Mortarossa ile girilen amansız savaşın yankıları henüz dinmemişken, Theron'un kaderi bir kez daha karanlığa çekildi. Kuzeyin dondurucu rüzgârlarından kaçırılan Theron, kendisini gözlerin ulaşamadığı, gölgelerin hüküm sürdüğü Underdark'ın tekinsiz derinliklerinde buldu. Onu kaçıran sürgünlerin iplerini tutan el ise hiç de yabancı değildi: Geçmişin tozlu sayfalarından çıkıp gelen, çözülmemiş hesapların ve ödenmemiş ağır borçların sahibi Madame Corvina... Underdark'ın kasvetli atmosferinde geçen bu zorunlu konaklama, Theron için sadece bir esaret değil, aynı zamanda ruhani bir yüzleşme oldu. Corvina ile geçmiş günlerin gölgesinde hatıraları yad ederken, yaşadığı hayatı, önceliklerini ve ruhunda en çok neye değer verdiğini yeniden keşfetti. Özgürlüğünün bedeli ise Corvina'nın tehlikeli isteklerini yerine getirmekten geçiyordu. Tehlikeli görevler ve derin arayışlar neticesinde borcunu kan ve alın teriyle ödeyen Theron, ışınlanma büyüsüyle ait olduğu topraklara, Kuzey'in dondurucu Ayazlı Geçit bölgesine geri döndü. Zaman kaybetmeden eski dostlarını, Son Kıvılcım'ı bulmak için yola koyulan Theron, Kuzey'in acımasız soğuğunda tek başına iz sürdü. Yol boyunca karşısına çıkan engizisyoncuları birer birer dize getirerek adalet dağıtsa da aradığı gruptan bir iz bulmak kolay olmadı derken, kaderin kaçınılmaz bir cilvesi yollarını eski bir dostla, Luwanna ile kesiştirdi. Ancak bu kavuşma beraberinde büyük bir tehdidi getirdi: Eski düşmanları Mordain Blackthorne, Son Kıvılcım'a doğru yaklaşmakta olan kanlı bir pusu hazırlığındaydı. Zamanla yarış başlayan bu noktada Theron ve Luwanna, dostlarını yaklaşan felaketten korumak ve pusuya düşmeden önce Son Kıvılcım'a ulaşmak üzere dondurucu Kuzey topraklarında tekinsiz bir yolculuğa koyuldular...</p>` },
     events:[
@@ -1754,6 +1790,21 @@ const branches = [
         text:`<p><strong>[Başlangıç.]</strong> Savaşın kanlı gürültüsü bıçak gibi kesildiğinde Theron, bitap düşmüş Luwanna'ya doğru endişeyle koştu. Kadın ağır yaralıydı; Theron alana varmadan evvel de bu acımasız kıyımı tek başına sırtlamış olduğu her halinden belliydi. Luwanna, karların ortasında Theron'un suretini gördüğünde şaşkınlık ve tarifsiz bir mutlulukla sarsıldı. Yılların ardından gelen bu kavuşma, özlem dolu bir vuslat anı olduğu kadar, yerde yatan cücelerin getirdiği ağır keder ve yasla da gölgelenmişti. Luwanna, fısıltıyı andıran sesiyle başından geçenleri özetledi: Mortarossa savaşının ardından grupla Bastion bölgesine ulaşmışlar, cücelerle buluşup yeni yol arkadaşları edinerek Karlı Matem Katedrali'ne doğru ilerlemişlerdi. Ancak gruptaki yeni dostlarla yaşanan şiddetli fikir ayrılıkları neticesinde Luwanna gruptan ayrılma kararı almış ve cücelere katılmak üzere Bastion'a dönmeye koyulmuştu. Theron, kanlar içinde yatan bu cücelerin devriye gezen müttefik muhafızlar olduğunu o an idrak etti.</p>
               <p><strong>[Gelişmeler.]</strong> Luwanna'nın anlattığı detaylar sayesinde Theron; Rin, Cecilia, Thane ve Eclipse'in kimliklerini zihnine kazıdı. Bir yandan kadının derin yaralarını sararken diğer yandan hasretin yakıcı sızısıyla ona sıkıca sarılıyor, yokluğunda onu ne denli özlediğini bir kez daha hatırlıyordu. Luwanna da acılar içinde kıvranmasına rağmen Theron'a derin bir şefkatle mukabele ediyordu. Ancak Theron, yaraları temizlerken Luwanna'nın durumunun dışarıdan görünenden çok daha kritik olduğunu fark etti ve onu vakit kaybetmeden Bastion'a taşımak istedi. Luwanna ise bir günlük zorlu yolculuğu bu bitkin bedenle kaldıramayacağını dile getirdi. Theron, ilk müdahaleyi tamamladıktan sonra ağaçların kuytu gölgesinde korunaklı bir dinlenme alanı hazırlayarak kadını oraya yatırdı; ardından ganimet ve bilgi toplamak amacıyla engizisyoncu cesetlerini aramaya koyuldu.</p>
               <p><strong>[Sonuç.]</strong> Cansız bedenlerin üstünde yalnızca sıradan engizisyon neferlerine ait kırıntılar vardı; ancak rütbece daha üstte duran bir komutanın koynundan mühürü sökülmüş meşum bir ferman çıktı. İmparatorluğun mutlak buyruğunu ve bizzat İmparator'un imzasını taşıyan bu mektup, Mordain Blackthorne tarafından kaleme alınmıştı. Mektup, tüm engizisyon birliklerine dağıtılmış kanlı bir buyruğu, Son Kıvılcım grubuna kurulacak acımasız bir pusunun detaylarını barındırıyordu. Plana göre engizisyon güçleri, yaklaşan Eldritch Mutasyonlu Ay gününde Karlı Matem Katedrali yakınlarında grubu kıstırıp yok edecekti ve Son Kıvılcım'ın bu pusudan haberi yoktu. Theron dehşetle sarsıldı. Bu ismi bir gün yeniden duyacağını biliyordu fakat Blackthorne, onun tüm hayatını karartan travmaların kök saldığı o karanlık başlangıç noktasıydı. Anlık bir öfke patlamasıyla “Gidiyoruz!” diye haykırsa da Luwanna'nın bitkin halini görüp kendini dizginledi. Durumun vahameti anlatıldığında Luwanna, iki saatlik bir istirahatle yola çıkabileceğini belirtti. Theron, kızın biraz daha kalması için ısrar etmek istediyse de yapamadı; zira zamana karşı yarışıyorlardı ve tehlikenin boyutunu en iyi o biliyordu. Kısa dinlenmenin ardından Luwanna'nın çağırdığı büyülü atın sırtına atlayan ikili, dostlarını bu kanlı kıyımdan kurtarmak adına Karlı Matem Katedrali'ne doğru dondurucu rüzgârı yararak yola koyuldu...</p>` }
+    ]
+  },
+  {
+    code:'AT', tag:'Yan Hikaye',
+    name:'Thane\'nin Yolculuğu',
+    afterNode:154, row:0, color:'#6f98bd',
+    events:[
+      { title:"Thane'nin Yolculuğu", date:"— 5 MAIUS M.S. 27 —", img:"img/Aldric Thane Castellan.jpeg",
+        text:`<p><strong>[Başlangıç.]</strong> Thane, Cecilia ve Eclipse'i geride bıraktıktan sonra atının üzerinde tek başına yolculuğuna devam ediyordu. Tepesinde hâlâ hastalıklı ışığını yayan Yellow Crown'un altında, yaralı atını sürerek ilerliyordu. Nereye gideceğinden henüz emin değildi. İlk düşüncesi Bastion'a dönmek olsa da kısa süre sonra bu fikri sorgulamaya başladı. Gruptan tamamen uzaklaşmanın, kendi kefaretini arayabileceği ve ihtiyaç duyduğu yardıma ulaşabileceği başka bir yere gitmenin çok daha mantıklı olabileceğini düşünüyordu.</p>
+              <p><strong>[Gelişmeler.]</strong> Yaşananların ardından Thane, kendi davranışlarından tiksiniyor ve içinde taşıdığı derin hüzne rağmen yoluna devam ediyordu. Duyguları paramparçaydı; ancak aldığı kararın arkasında durmakta kararlıydı. Bir yanıyla yaptıklarının ağırlığı altında ezilirken, diğer yanıyla başka bir seçeneği olmadığına inanıyordu. Sevdiklerini ve değer verdiği insanları koruyabilmek için onları kendisinden uzaklaştırması gerektiğini düşünüyordu. Belki de geride bıraktıklarına yapabileceği son iyilik buydu. İhanet gibi görünen bu ayrılığın, onları korumanın geriye kalan tek yolu olduğuna kendini inandırmıştı.</p>
+              <p><strong>[Sonuç.]</strong> Thane yolculuğunu sürdürdükçe çevresindeki dünya algısında tuhaf değişimler meydana gelmeye başladı. Başlangıçta bunları tepesinde asılı duran mutasyona uğramış aya, Yellow Crown'un hastalıklı ışığına bağlıyordu. Ormanın ağaçlarının renkleri değişiyor, çevresindeki doğa giderek yabancılaşıyor ve hava hissedilir biçimde soğuyordu. Ancak Thane bunların hiçbirine dikkatini vermek istemiyordu. Zihni zaten taşıyamayacağı kadar ağır düşüncelerle doluydu; çevresinde olup bitenleri sorgulamak, kendisini bir kez daha yormaktan başka bir işe yaramayacaktı. Yine de çok yakında, algısını bozan şeyin Yellow Crown olmadığını öğrenecekti. Ve bu kez karşısına çıkacak olan şey, gökyüzündeki hastalıklı aydan çok daha yakında olacaktı.</p>` },
+      { title:"Thane'nin Pactbreaker İle Yüzleşmesi ve Ardından Ölümü", date:"— 5 MAIUS M.S. 27 —", img:"img/Pactbreaker Thane İle Yüzleşme.png",
+        text:`<p><strong>[Başlangıç.]</strong> Thane, çevresinde olup biten tuhaflıkları fark etmekte geç kalmıştı. Ancak sonunda dünyanın doğal düzeninin bozulduğunu gözleriyle görmeye başladı. Gölgeler, ait oldukları yönün aksine hareket ediyor; ağaçların yaprakları, esen herhangi bir rüzgâr olmamasına rağmen dallarından koparak havaya yükseliyordu. Ne olduğunu anlamaya fırsat bulamadan, yukarıdan gelen şiddetli bir saldırıya maruz kaldı. Büyük bir kuvvetle çarpan misille birlikte atı yere yığıldı ve Thane kendisini sertçe toprağın üzerinde buldu. Güçlükle doğrulup başını gökyüzüne kaldırdığında, ayın önünde asılı duran korkunç bir silüet gördü. Karanlık kanatlara sahip, elinde uzun bir silah taşıyan, ağır zırhlı ve meleksi bir figürdü bu. Başının üzerindeki örtü yüzünü büyük ölçüde gizliyordu. Görünüşünde hem uhrevi bir ihtişam hem de insanın içine işleyen melun bir tekinsizlik vardı. Yellow Crown'un hastalıklı ışığı, bu varlığın silüetini gökyüzüne kazınmış bir hüküm gibi ortaya çıkarıyordu.</p>
+              <p><strong>[Gelişmeler.]</strong> Thane, karşısındaki varlığın kim olabileceğine dair bir fikre sahipti. Magnus Malus'ta öğrendikleri ve Engizisyon'un öğretileri, zihninde eski bir efsaneyi canlandırmıştı. Anlaşmalar yoluyla kendilerini gayrimeşru güçlere adayanları bulup cezalandıran, ilahi adaletin infazcısı... Pactbreaker!.. Thane, bu yaratığın kendisi için geldiğini anlamıştı. Neabaz ile yaptığı anlaşmanın bedeli artık karşısına çıkmıştı. Ancak kaderinin karşısında diz çökmeye ve hiçbir direnç göstermeden ilahi adalete teslim olmaya niyeti yoktu. Bunun kendi son savaşı olabileceğini biliyordu. Yine de kılıcını kuşanarak karşısındaki varlığa meydan okudu. Çarpışma başladığında Thane, Pactbreaker'ın kullandığı silahın doğasının sıradan olmadığını fark etti. Yaratığın her saldırısının ardından silahın biçimi değişiyor, her yeni darbe Thane'nin geçmişinden bir parçayı karşısına çıkarıyordu. Bir saldırıda Orv'un ağır maulunu andıran bir silaha dönüşüyor, diğerinde Zephyr'in kılıcının biçimini alıyordu. Ardından bir şeytanın elinde görebileceği türden bir tridente, sonrasında ise kendi günahlarının bedelini hatırlatan bir kırbaca bürünüyordu. Her biçim, Thane'nin hayatında iz bırakmış birini, yaşadığı bir olayı ya da taşıdığı bir günahı temsil ediyordu. Pactbreaker yalnızca onun bedenine saldırmıyor, geçmişini de birer silaha dönüştürerek karşısına dikiyordu. Thane, her darbede kendi hayatının farklı bir parçasıyla yüzleşmek zorunda kalıyordu. Ancak bu savaşın sonu kaçınılmazdı. Pactbreaker'ın gerçekleştirdiği son saldırıda silahı bu kez Eclipse'in bıçağının biçimini aldı. Thane, geçmişinden gelen bu son darbeye karşı koyamadı. Bıçak bedenine ulaştığında, savaş sona erdi ve Aldric Thane Castellan oracıkta hayatını kaybetti.</p>
+              <p><strong>[Sonuç.]</strong> Thane son nefesini verirken, Neabaz ile yaptığı anlaşmanın yükümlülüklerinin birer birer üzerinden kalktığını hissetmeye başladı. Anlaşmanın kendisine yüklediği bağlar çözülüyor, uzun zamandır erişemediği duyguları yavaş yavaş geri dönüyordu. Cecilia'ya karşı hissettiği sevgi, anlaşmanın karanlık etkisiyle bastırıldığı yerden yeniden yüzeye çıkmıştı. Onu hatırlıyor, ona karşı hissettiklerini yeniden hissedebiliyordu. Fakat artık hiçbir şeyi değiştirmek için zamanı kalmamıştı. Hayatının son anlarında geriye kalan duyguları hüzün, özlem ve derin bir pişmanlıktı. Sevdiklerinden uzaklaşarak onları koruduğuna inanmış, bunun bedelini ise kendi hayatıyla ödemişti. Anlaşmanın son bağı da koptuğunda Thane'nin hayatı sona erdi. Neabaz ile yaptığı pact tamamen kırılmıştı. Pactbreaker, infazını tamamladıktan sonra Thane'nin kılıcını ters biçimde toprağa sapladı. Ardından Thane'nin başını bedeninden ayırarak kılıcın kabza kısmına geçirdi. Son olarak, onun kanını kullanarak kılıcın üzerine kara harflerle tek bir kelime yazdı: YEMİNBOZAN...</p>` }
     ]
   }
 ];
@@ -1898,7 +1949,44 @@ function layoutBranches(){
     const el=document.getElementById('branch-'+bi);
     if(!a||!b||!el) return;
     el.style.left=(((mid(a)+mid(b))/2)-ir.left)+'px';
+    if(br.mergeAfterNode) layoutMerge(br,bi,el,mid);
   });
+}
+
+/* Yan hikayenin son node'undan ana hattaki birleşme noktasına giden yol.
+   mergeAfterNode: ana hattaki GÖRÜNEN node numarası; hat bu node ile bir
+   sonrakinin tam ortasında ana hatta bağlanır (afterNode ile aynı mantık). */
+function layoutMerge(br,bi,el,mid){
+  const a=document.getElementById('tlnode-m'+(br.mergeAfterNode-1));
+  const b=document.getElementById('tlnode-m'+br.mergeAfterNode);
+  const nodes=el.querySelectorAll('.bnode');
+  if(!a||!b||!nodes.length) return;
+  const ox=el.getBoundingClientRect().left;
+  const h=BRANCH_ROWS[br.row % BRANCH_ROWS.length]-BAR_Y;
+  const x2=(mid(a)+mid(b))/2-ox;            /* ana hattaki birleşme noktası */
+  /* Node'ları ilk node'dan birleşme eğrisine kadar eşit aralıkla yay:
+     ilk node yerinde kalır, aralık s = (eğri başı − ilk node) / node sayısı.
+     Böylece son node ile eğri arasında da aynı s kalır, sağda boşluk birikmez. */
+  const holder=el.querySelector('.branch-nodes');
+  const nodeW=nodes[0].offsetWidth;   /* beliriş animasyonundaki scale'den etkilenmesin */
+  const c0=mid(nodes[0])-ox;
+  const s=(x2-CONNECTOR_W-c0)/nodes.length;
+  holder.style.gap=Math.max(86,s-nodeW).toFixed(1)+'px';
+  const x0=mid(nodes[nodes.length-1])-ox;   /* son yan node (aralık ayarlandıktan sonra) */
+  const x1=Math.max(x0,x2-CONNECTOR_W);     /* yukarı kıvrılmanın başladığı yer */
+  let svg=el.querySelector('.branch-merge'), dot=el.querySelector('.branch-merge-point');
+  if(!svg){
+    el.classList.add('has-merge');
+    el.insertAdjacentHTML('afterbegin',
+      `<svg class="branch-merge" aria-hidden="true"><path/></svg><div class="branch-merge-point"></div>`);
+    svg=el.querySelector('.branch-merge'); dot=el.querySelector('.branch-merge-point');
+  }
+  svg.setAttribute('width',Math.max(1,x2).toFixed(0));
+  svg.setAttribute('height',h);
+  const p=svg.querySelector('path');
+  p.setAttribute('d',`M${x0.toFixed(1)},${h} L${x1.toFixed(1)},${h} `+
+    `C${(x1+(x2-x1)*0.65).toFixed(1)},${h} ${x2.toFixed(1)},${(h*0.62).toFixed(1)} ${x2.toFixed(1)},0`);
+  dot.style.left=x2.toFixed(1)+'px';
 }
 layoutBranches();
 window.addEventListener('resize',layoutBranches);
