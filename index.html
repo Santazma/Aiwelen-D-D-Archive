@@ -56,7 +56,19 @@
       filter: drop-shadow(0 0 10px rgba(201,168,76,0.6));
     }
 
+    /* Müzik Atölyesi kısayolu: listede en altta kaldığı için üstte de durur */
+    .atolye-kisayol {
+      position: absolute; top: 18px; right: 18px; z-index: 5;
+      padding: 0.55rem 1rem;
+      font-family: 'Cinzel', serif; font-size: 0.85rem; letter-spacing: 1px;
+      color: var(--gold-bright); text-decoration: none;
+      background: rgba(8,5,2,0.7); border: 1px solid rgba(201,168,76,0.4); border-radius: 4px;
+      transition: background 0.25s, border-color 0.25s;
+    }
+    .atolye-kisayol:hover, .atolye-kisayol:focus-visible { background: rgba(60,40,12,0.85); border-color: var(--gold-bright); }
+
     @media (max-width: 540px) {
+      .atolye-kisayol { top: 8px; right: 8px; padding: 0.35rem 0.7rem; font-size: 0.75rem; }
       .emblem-wrap { width: 90px; height: 90px; }
       h1 { letter-spacing: 3px; }
     }
@@ -67,6 +79,7 @@
 </head>
 <body>
 <div id="liquid-ether-bg" style="position:fixed; top:0; left:0; right:0; bottom:0; z-index:0; pointer-events:none; opacity:0.55;"></div>
+<a class="atolye-kisayol" href="muzik-atolyesi/index.html">♫ Müzik Atölyesi</a>
 <main>
 
   <!-- ── EMBLEM ── -->
@@ -247,6 +260,17 @@
       <div class="btn-body">
         <div class="btn-title">Homebrew Kurallar</div>
         <div class="btn-subtitle">Masaya Özel Düzenlemeler</div>
+      </div>
+      <div class="btn-arrow">›</div>
+    </a>
+
+    <a class="nav-btn" href="muzik-atolyesi/index.html">
+      <div class="btn-accent"></div>
+      <span class="btn-num">♫</span>
+      <div class="btn-sep"></div>
+      <div class="btn-body">
+        <div class="btn-title">Müzik Atölyesi</div>
+        <div class="btn-subtitle">Kes, Döngüle, Karıştır</div>
       </div>
       <div class="btn-arrow">›</div>
     </a>

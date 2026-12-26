@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0a0b0d">
+  <title>Müzik Atölyesi — Aiwelen D&D Arşivi</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap">
+  <style>
+    /* Bu sayfa bir araç; theme.css bağlamaz. Tek vurgu rengi altındır: çal, seçili ve açık durumlar. */
+    :root {
+      --zemin: #0a0b0d; --p1: #131418; --p2: #1c1e23; --p3: #282b32;
+      --cizgi: rgba(255,255,255,0.07); --metin: #f2f2f4; --metin2: #a3a7b2;
+      --vurgu: #f0c05a; --vurgu-z: rgba(240,192,90,0.14); --uyari: #ff7a6b;
+      --egri: cubic-bezier(0.16, 1, 0.3, 1);
+      color-scheme: dark;
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body { margin: 0; overflow: hidden; background: var(--zemin); color: var(--metin); font: 400 14px/1.45 'Geist', system-ui, sans-serif; letter-spacing: -0.005em; -webkit-font-smoothing: antialiased; }
+    /* İmleç efekti panellerin arkasında kalsın; yalnızca aralıklardan sızar */
+    body > div:has(> #fluid) { z-index: 0 !important; opacity: 0.5; }
+
+    #app {
+      position: fixed; inset: 0; z-index: 1; padding: 8px; gap: 8px;
+      display: grid; grid-template: 56px minmax(0,1fr) / 272px minmax(0,1fr) 312px;
+      grid-template-areas: "ust ust ust" "kit orta alt";
+    }
+    button, input, select { font: inherit; letter-spacing: inherit; color: inherit; }
+    button { cursor: pointer; }
+    :focus-visible { outline: 2px solid var(--vurgu); outline-offset: 2px; }
+    svg.i { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; display: block; flex-shrink: 0; }
+    symbol .d { fill: currentColor; stroke: none; }
+    [hidden] { display: none !important; }
+    .kaydir { overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--p3) transparent; }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      min-height: 36px; padding: 0 12px; border: 0; border-radius: 9px;
+      background: var(--p2); color: var(--metin); font-weight: 500; white-space: nowrap; text-decoration: none;
+      transition: background 0.2s, color 0.2s, transform 0.2s;
+    }
+    .btn:hover:not(:disabled) { background: var(--p3); }
+    .btn:active:not(:disabled) { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.6; cursor: default; }
+    .btn.ac { background: var(--vurgu-z); color: var(--vurgu); }
+    .btn.simge { width: 36px; padding: 0; }
+    .btn.sade { background: none; color: var(--metin2); }
+    .btn.sade:hover:not(:disabled) { background: var(--p2); color: var(--metin); }
+    .btn.sade.ac { background: var(--vurgu-z); color: var(--vurgu); }
+    .btn.asil { background: var(--metin); color: #101114; }
+    .btn.asil:hover:not(:disabled) { background: #fff; }
+    .btn.tehlike:hover:not(:disabled) { color: var(--uyari); }
+
+    /* ── ÜST ÇUBUK ── */
+    header { grid-area: ust; display: grid; grid-template-columns: minmax(0,1fr) auto minmax(0,1fr); align-items: center; gap: 12px; padding: 0 10px; background: var(--p1); border-radius: 14px; }
+    .ust-sol, .ust-sag, .tasima { display: flex; align-items: center; gap: 4px; min-width: 0; }
+    .ust-sag { justify-content: flex-end; gap: 6px; }
+    #proje-ad { width: 170px; min-width: 60px; height: 36px; padding: 0 8px; font-weight: 600; background: none; border: 0; border-radius: 9px; text-overflow: ellipsis; }
+    #proje-ad:hover, #proje-ad:focus { background: var(--p2); }
+    #kayit-durum { color: var(--metin2); font-size: 13px; white-space: nowrap; margin-right: 6px; }
+    #cal { width: 44px; height: 44px; border-radius: 50%; padding: 0; margin: 0 4px; background: var(--vurgu); color: #17120a; }
+    #cal:hover { background: #ffd57d; }
+    #cal svg { width: 21px; height: 21px; }
+    #kayit { color: var(--uyari); }
+    #kayit.ac { background: var(--uyari); color: #230704; }
+    .sure { margin-left: 8px; font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--metin2); }
+    #saat { display: inline-block; min-width: 58px; text-align: right; font-size: 17px; font-weight: 600; color: var(--metin); }
+
+    /* ── KİTAPLIK ── */
+    #kit { grid-area: kit; display: flex; flex-direction: column; min-height: 0; background: var(--p1); border-radius: 14px; overflow: hidden; }
+    .kit-ust { padding: 12px 12px 8px; display: grid; gap: 10px; }
+    .ara-kutu { position: relative; }
+    .ara-kutu svg { position: absolute; left: 11px; top: 10px; color: var(--metin2); pointer-events: none; }
+    #ara { width: 100%; height: 38px; padding: 0 10px 0 36px; background: var(--p2); border: 0; border-radius: 9px; }
+    ::placeholder { color: var(--metin2); opacity: 1; }
+    .dilim { display: flex; padding: 3px; background: var(--p2); border-radius: 9px; }
+    .dilim button { flex: 1; min-height: 30px; padding: 0 9px; border: 0; border-radius: 7px; background: none; color: var(--metin2); font-weight: 500; font-size: 13px; white-space: nowrap; transition: background 0.2s, color 0.2s; }
+    .dilim button:hover { color: var(--metin); }
+    .dilim button[aria-pressed=true], .dilim button[aria-selected=true] { background: var(--p3); color: var(--metin); }
+    .kit-liste { flex: 1; padding: 0 6px 12px; }
+    .kit-liste h2 { position: sticky; top: 0; z-index: 1; margin: 0; padding: 10px 8px 6px; font-size: 13px; font-weight: 500; color: var(--metin2); background: var(--p1); }
+    #kit-etiket { padding: 0 12px 6px; }
+    #kit-etiket .cip { min-height: 28px; padding: 0 10px; }
+    .parca { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 5px 4px 5px 6px; border-radius: 10px; cursor: grab; transition: background 0.2s; }
+    .parca:hover, .parca:focus-within { background: var(--p2); }
+    .parca .kapak { width: 36px; height: 36px; flex-shrink: 0; padding: 0; border: 0; border-radius: 8px; display: grid; place-items: center; background: var(--p2); color: var(--metin2); transition: background 0.2s, color 0.2s; }
+    .parca:hover .kapak { background: var(--p3); color: var(--metin); }
+    .parca .kapak.ac { background: var(--vurgu); color: #17120a; }
+    .parca .kapak svg { width: 15px; height: 15px; }
+    .parca .ad { flex: 1; min-width: 0; line-height: 1.3; }
+    .parca .ad b { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; font-weight: 500; overflow: hidden; overflow-wrap: anywhere; }
+    .parca .ad small { font-size: 12.5px; color: var(--metin2); font-variant-numeric: tabular-nums; }
+    .parca.mesgul .ad small { color: var(--vurgu); }
+    .parca .btn { width: 30px; min-height: 32px; }
+    .parca .btn + .btn { margin-left: -6px; }
+    .parca .cipler { flex-basis: 100%; padding: 2px 0 6px; }
+    @media (hover: hover) {   /* adların yerini almasın: üstüne gelince belirir */
+      .parca .etk { position: absolute; right: 38px; top: 7px; opacity: 0; background: var(--p3); }
+      .parca .etk:has(+ .tehlike) { right: 62px; }
+      .parca:hover .etk, .parca:focus-within .etk, .parca .etk.ac { opacity: 1; }
+      .parca .etk.ac { background: #3d3624; }
+    }
+    .parca:hover .btn.sade:hover { background: var(--p3); }
+    .kit-alt { padding: 10px 12px 12px; display: grid; gap: 10px; border-top: 1px solid var(--cizgi); }
+    .bos-not { padding: 16px 8px; color: var(--metin2); }
+    .anahtar { display: flex; align-items: center; justify-content: space-between; gap: 10px; color: var(--metin2); cursor: pointer; }
+    .anahtar input { appearance: none; width: 34px; height: 20px; margin: 0; flex-shrink: 0; border-radius: 10px; background: var(--p3); position: relative; cursor: pointer; transition: background 0.2s; }
+    .anahtar input::after { content: ''; position: absolute; left: 3px; top: 3px; width: 14px; height: 14px; border-radius: 50%; background: var(--metin2); transition: transform 0.25s var(--egri), background 0.2s; }
+    .anahtar input:checked { background: var(--vurgu); }
+    .anahtar input:checked::after { transform: translateX(14px); background: #17120a; }
+
+    /* ── ZAMAN ÇİZGİSİ ── */
+    #orta { grid-area: orta; position: relative; display: grid; grid-template: 52px minmax(0,1fr) 38px / 188px minmax(0,1fr); min-width: 0; min-height: 0; background: var(--p1); border-radius: 14px; overflow: hidden; }
+    .araclar { grid-column: 1 / -1; display: flex; align-items: center; gap: 2px; padding: 0 8px; overflow-x: auto; scrollbar-width: none; }
+    .araclar > .btn.sade { color: var(--metin); }
+    .araclar > .btn.sade:disabled { opacity: 0.45; }
+    .araclar .bosluk { flex: 1; }
+    .araclar .btn, .araclar .dilim { flex-shrink: 0; }
+    .araclar .sag { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .tempo { display: flex; align-items: center; gap: 6px; color: var(--metin2); }
+    .sayi { width: 66px; height: 36px; padding: 0 6px; text-align: center; background: var(--p2); border: 0; border-radius: 9px; font-variant-numeric: tabular-nums; }
+    #basliklar { overflow: hidden; position: relative; border-top: 1px solid var(--cizgi); }
+    #baslik-ic { position: absolute; left: 0; right: 0; top: 72px; }
+    .cetvel-kose { position: absolute; inset: 0 0 auto 0; height: 72px; background: var(--p1); z-index: 2; display: grid; grid-template-rows: 40px 26px; justify-items: start; align-items: center; padding: 0 4px; }
+    .cetvel-kose .btn[data-is=bolum] { min-height: 26px; }
+    .kbas { height: var(--serit, 96px); grid-template-columns: minmax(0,1fr); padding: 12px 12px 12px 14px; border-top: 1px solid var(--cizgi); display: grid; align-content: space-between; cursor: pointer; transition: background 0.2s; }
+    .kbas:hover, .kbas.secili { background: rgba(255,255,255,0.03); }
+    .kbas .sat { display: flex; align-items: center; gap: 4px; flex-wrap: nowrap; }
+    .kbas .nokta { width: 9px; height: 9px; border-radius: 50%; background: var(--renk); flex-shrink: 0; }
+    .kbas input.kad { flex: 1; min-width: 0; height: 28px; padding: 0 6px; background: none; border: 0; border-radius: 6px; font-weight: 500; text-overflow: ellipsis; }
+    .kbas input.kad:hover, .kbas input.kad:focus { background: var(--p2); }
+    .mini { width: 28px; height: 28px; padding: 0; border-radius: 7px; border: 0; background: none; color: var(--metin2); display: grid; place-items: center; flex-shrink: 0; transition: background 0.2s, color 0.2s; }
+    .mini:hover { background: var(--p3); color: var(--metin); }
+    .mini.ac { background: var(--vurgu); color: #17120a; }
+    .mini.sus.ac { background: var(--uyari); color: #230704; }
+    .mini svg.i { width: 16px; height: 16px; }
+    .olcek { display: block; height: 3px; background: var(--p2); border-radius: 2px; overflow: hidden; }
+    .olcek i { display: block; height: 100%; background: linear-gradient(90deg, #58c08a 60%, var(--vurgu) 82%, var(--uyari)); clip-path: inset(0 100% 0 0); }
+
+    input[type=range] { appearance: none; -webkit-appearance: none; height: 24px; background: none; margin: 0; width: 100%; min-width: 0; cursor: pointer; --a: 0%; --b: 50%; }
+    input[type=range]::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: linear-gradient(90deg, var(--p3) var(--a), var(--renk, var(--metin)) var(--a) var(--b), var(--p3) var(--b)); }
+    input[type=range]::-moz-range-track { height: 4px; border-radius: 2px; background: linear-gradient(90deg, var(--p3) var(--a), var(--renk, var(--metin)) var(--a) var(--b), var(--p3) var(--b)); }
+    input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; margin-top: -5px; border-radius: 50%; background: var(--metin); box-shadow: 0 1px 4px rgba(0,0,0,0.6); transition: transform 0.2s; }
+    input[type=range]:hover::-webkit-slider-thumb { transform: scale(1.15); }
+    input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border: 0; border-radius: 50%; background: var(--metin); }
+
+    #sahne { position: relative; overflow: hidden; touch-action: none; background: #0e0f12; border-top: 1px solid var(--cizgi); border-left: 1px solid var(--cizgi); }
+    #sahne canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+    #ust-tuval { pointer-events: none; }
+    #bos-sahne { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; text-align: center; padding: 20px; background: #0e0f12; }
+    #bos-sahne h2 { margin: 16px 0 4px; font-size: 22px; font-weight: 600; letter-spacing: -0.02em; }
+    #bos-sahne p { margin: 0 0 18px; max-width: 40ch; color: var(--metin2); text-wrap: balance; }
+    #bos-sahne .sat { justify-content: center; }
+    .bos-dalga { display: flex; align-items: center; gap: 4px; height: 56px; }
+    .bos-dalga i { width: 5px; border-radius: 3px; background: var(--p3); }
+    .bos-dalga i:nth-child(n+7):nth-child(-n+13) { background: var(--vurgu); }
+    /* Seçili aralığın işlemleri */
+    #aralik { position: absolute; left: calc(50% + 94px); bottom: 54px; transform: translateX(-50%); z-index: 4; display: flex; align-items: center; gap: 2px; max-width: calc(100% - 204px); padding: 5px; background: #2a2d35; border-radius: 13px; box-shadow: 0 10px 34px rgba(0,0,0,0.55); animation: belir 0.3s var(--egri); }
+    #aralik .btn { background: none; }
+    #aralik .btn:hover { background: rgba(255,255,255,0.09); }
+    #aralik .btn.ac { background: var(--vurgu-z); }
+    #aralik-sure { padding: 0 10px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    #aralik-sure b { font-weight: 600; }
+    #aralik-sure small { font-size: 13px; color: #b9bdc7; margin-left: 6px; }
+    @keyframes belir { from { opacity: 0; transform: translate(-50%, 8px); } }
+
+    #ozet { position: relative; border-top: 1px solid var(--cizgi); border-left: 1px solid var(--cizgi); touch-action: none; }
+    #ozet canvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: grab; }
+    .ozet-kose { border-top: 1px solid var(--cizgi); display: flex; align-items: center; padding: 0 4px; gap: 2px; }
+    .ozet-kose .btn { min-height: 30px; }
+
+    /* ── AYARLAR ── */
+    #alt { grid-area: alt; display: flex; flex-direction: column; min-height: 0; background: var(--p1); border-radius: 14px; overflow: hidden; }
+    .alt-ust { padding: 12px 12px 4px; }
+    .alt-ust .dilim button { min-height: 32px; }
+    .panel { flex: 1; padding: 8px 16px 20px; }
+    .bolum { padding: 12px 0 14px; display: grid; gap: 8px; align-content: start; }
+    .bolum + .bolum { border-top: 1px solid var(--cizgi); }
+    .baslik { margin: 0; font-size: 15px; font-weight: 600; letter-spacing: -0.01em; overflow-wrap: anywhere; }
+    .baslik small { display: block; margin-top: 2px; font-size: 13px; font-weight: 400; letter-spacing: 0; color: var(--metin2); }
+    .bas-sat { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .ayar { display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: 10px; }
+    .ayar span { color: var(--metin2); }
+    .ayar output { text-align: right; font-variant-numeric: tabular-nums; font-weight: 500; }
+    .ayar input { grid-column: 1 / -1; }
+    .ayar.kapali { opacity: 0.4; pointer-events: none; }
+    .sat { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .bilgi { margin: 0; color: var(--metin2); }
+    select { height: 36px; padding: 0 10px; background: var(--p2); border: 0; border-radius: 9px; }
+    details.bolum { padding: 0; display: block; }
+    details.bolum > summary { display: flex; align-items: center; justify-content: space-between; padding: 13px 0; font-weight: 500; cursor: pointer; list-style: none; }
+    details.bolum > summary::-webkit-details-marker { display: none; }
+    details.bolum > summary svg { color: var(--metin2); transition: transform 0.25s var(--egri); }
+    details.bolum[open] > summary svg { transform: rotate(180deg); }
+    details.bolum > div { display: grid; gap: 8px; padding-bottom: 14px; }
+    .adimlar { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; }
+    .adimlar b { display: block; font-weight: 500; margin-bottom: 2px; }
+    .adimlar span { color: var(--metin2); }
+
+    .gecis-kart { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 4px; }
+    .gkart { display: grid; grid-template-columns: 42px 1fr; gap: 0 11px; align-items: center; text-align: left; padding: 6px 9px; background: var(--p2); border: 0; border-radius: 10px; transition: background 0.2s; }
+    .gkart:hover { background: var(--p3); }
+    .gkart.ac { background: var(--vurgu-z); box-shadow: inset 0 0 0 1.5px var(--vurgu); }
+    .gkart svg { width: 42px; height: 28px; }
+    .gkart b { display: block; font-weight: 500; line-height: 1.3; }
+    .gkart small { display: block; font-size: 12.5px; color: var(--metin2); line-height: 1.3; }
+    .cipler { display: flex; flex-wrap: wrap; gap: 6px; }
+    .cip { min-height: 32px; padding: 0 12px; border: 0; border-radius: 16px; background: var(--p2); color: var(--metin); font-weight: 500; font-size: 13px; transition: background 0.2s; }
+    .cip:hover { background: var(--p3); }
+    .cip[aria-pressed=true] { background: var(--metin); color: #101114; }
+
+    /* ── PENCERELER ── */
+    dialog { color: var(--metin); background: var(--p1); border: 1px solid var(--cizgi); border-radius: 18px; padding: 22px; width: min(500px, calc(100vw - 24px)); max-height: 86vh; box-shadow: 0 30px 90px rgba(0,0,0,0.7); }
+    dialog[open] { animation: pencere 0.35s var(--egri); }
+    @keyframes pencere { from { opacity: 0; transform: translateY(14px) scale(0.98); } }
+    dialog::backdrop { background: rgba(4,5,7,0.7); }
+    dialog h2 { margin: 0 0 14px; font-size: 20px; font-weight: 600; letter-spacing: -0.02em; }
+    dialog .alt { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 20px; }
+    fieldset { border: 0; padding: 0; margin: 0 0 16px; display: grid; gap: 6px; }
+    legend { color: var(--metin2); margin-bottom: 8px; padding: 0; }
+    fieldset label { display: flex; gap: 10px; align-items: flex-start; padding: 11px 12px; background: var(--p2); border-radius: 10px; cursor: pointer; }
+    fieldset label:has(:checked) { background: var(--vurgu-z); box-shadow: inset 0 0 0 1.5px var(--vurgu); }
+    fieldset label:has(:disabled) { opacity: 0.45; cursor: default; }
+    fieldset label:has(:focus-visible) { outline: 2px solid var(--vurgu); outline-offset: 2px; }
+    fieldset input { accent-color: var(--vurgu); margin: 3px 0 0; outline: 0; }
+    fieldset span { font-weight: 500; }
+    fieldset small { display: block; font-weight: 400; color: var(--metin2); font-size: 13px; }
+    progress { appearance: none; width: 100%; height: 6px; border: 0; border-radius: 3px; overflow: hidden; background: var(--p3); }
+    progress::-webkit-progress-bar { background: var(--p3); }
+    progress::-webkit-progress-value { background: var(--vurgu); }
+    progress::-moz-progress-bar { background: var(--vurgu); }
+    .proje-sat { display: flex; align-items: center; gap: 6px; padding: 10px 0; border-top: 1px solid var(--cizgi); }
+    .proje-sat > div { flex: 1; min-width: 0; }
+    .proje-sat b { font-weight: 500; }
+    .proje-sat small { color: var(--metin2); font-size: 13px; }
+    .tuslar { display: grid; grid-template-columns: auto 1fr; gap: 9px 16px; margin: 0; align-items: baseline; }
+    .tuslar.dokunma { display: none; grid-template-columns: 1fr 1.2fr; }
+    @media (pointer: coarse) { .tuslar.dokunma { display: grid; } .tuslar.fare { display: none; } }
+    .tuslar dt { justify-self: start; }
+    kbd { font: 500 12.5px 'Geist', system-ui, sans-serif; padding: 3px 7px; background: var(--p3); border-radius: 6px; white-space: nowrap; }
+    .tuslar dd { margin: 0; color: var(--metin2); }
+    #bildirim { position: fixed; left: 50%; bottom: 122px; transform: translate(-50%, 10px); z-index: 20; width: max-content; max-width: min(520px, calc(100vw - 24px)); padding: 11px 16px; background: var(--metin); color: #15161a; font-weight: 500; border-radius: 12px; box-shadow: 0 12px 40px rgba(0,0,0,0.6); opacity: 0; transition: opacity 0.25s, transform 0.35s var(--egri); pointer-events: none; }
+    #bildirim.gor { opacity: 1; transform: translate(-50%, 0); }
+
+    /* ── BÖLÜMLER ── */
+    .bsat { display: grid; grid-template-columns: 36px minmax(0,1fr) 62px 36px; gap: 6px; align-items: center; padding: 5px; margin: 0 -5px; border-radius: 12px; transition: background 0.2s; }
+    .bsat.caliyor { background: var(--p2); }
+    .bsat.caliyor .btn, .bsat.caliyor .sayi { background-color: var(--p3); }
+    .bsat .btn.ac { background: var(--vurgu); color: #17120a; }
+    .bsat .bad { width: 100%; height: 36px; padding: 0 8px; background: none; border: 0; border-radius: 9px; font-weight: 500; text-overflow: ellipsis; }
+    .bsat .bad::placeholder { color: var(--metin); }
+    .bsat .bad:hover, .bsat .bad:focus { background: var(--p2); }
+    .bsat .sayi { width: 62px; }
+    .bsat .sayi:disabled { background: none; color: var(--metin2); }
+    .bsat .bek { grid-column: 2 / -1; display: flex; align-items: center; gap: 8px; padding-left: 8px; }
+    .bsat .bek select { flex: 1; min-width: 0; }
+    .genis-g { flex: 1; width: 0; text-align: left; padding: 0 12px; }
+
+    /* ── SAĞ TIK MENÜSÜ ── */
+    #menu { position: fixed; z-index: 15; min-width: 236px; padding: 6px; background: #23262d; border-radius: 13px; box-shadow: 0 14px 44px rgba(0,0,0,0.6); animation: menu 0.16s var(--egri); }
+    @keyframes menu { from { opacity: 0; transform: translateY(-4px); } }
+    #menu hr { border: 0; height: 1px; margin: 5px 8px; background: var(--cizgi); }
+    .m-baslik { padding: 7px 10px 6px; max-width: 280px; font-size: 13px; color: var(--metin2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    #menu button { border: 0; border-radius: 8px; background: none; font-weight: 500; }
+    #menu button:hover, #menu button:focus-visible { background: rgba(255,255,255,0.09); outline: 0; }
+    #menu button.ac { color: var(--vurgu); }
+    #menu button.tehlike:hover, #menu button.tehlike:focus-visible { color: var(--uyari); }
+    .m-is { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 36px; padding: 0 10px; text-align: left; }
+    .m-is span { flex: 1; }
+    .m-is kbd { background: none; color: var(--metin2); padding: 0; }
+    #menu svg { color: var(--metin2); width: 17px; height: 17px; }
+    .m-sec { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 4px 0 10px; min-height: 36px; font-weight: 500; }
+    .m-sec > span { display: flex; align-items: center; gap: 10px; }
+    .m-sec > span + span { gap: 2px; }
+    .m-sec button { min-width: 36px; min-height: 30px; }
+
+    /* ── CANLI MOD ── */
+    #canli { position: fixed; inset: 0; z-index: 8; display: grid; grid-template-rows: auto minmax(0,1fr) auto; background: var(--zemin); }
+    .c-ust { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 20px; }
+    .c-ust b { font-size: 17px; font-weight: 600; margin-right: 12px; }
+    #c-durum { color: var(--metin2); font-variant-numeric: tabular-nums; }
+    .c-govde { padding: 6px 20px 24px; }
+    #c-bolumler { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; }
+    .c-bolum { position: relative; overflow: hidden; display: grid; align-content: end; min-height: 138px; padding: 16px 18px 20px; text-align: left; border: 0; border-radius: 16px; background: var(--p2); transition: background 0.25s, color 0.25s, transform 0.2s; }
+    .c-bolum:hover { background: var(--p3); }
+    .c-bolum:active, .c-efekt:active { transform: scale(0.98); }
+    .c-bolum b { font-size: 21px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.2; overflow-wrap: anywhere; }
+    .c-bolum small { font-size: 14px; color: var(--metin2); font-variant-numeric: tabular-nums; }
+    .c-no { position: absolute; right: 16px; top: 13px; font-weight: 500; color: var(--metin2); }
+    .c-bolum i { position: absolute; left: 0; right: 0; bottom: 0; height: 6px; background: rgba(23,18,10,0.45); transform-origin: 0 0; transform: scaleX(0); }
+    .c-bolum.ac { background: var(--vurgu); color: #17120a; }
+    .c-bolum.ac small, .c-bolum.ac .c-no { color: rgba(23,18,10,0.75); }
+    .c-bolum.bekliyor { box-shadow: inset 0 0 0 2px var(--metin); }
+    .c-bos { grid-column: 1 / -1; padding: 26px 0; } .c-bos p { margin: 0 0 14px; max-width: 56ch; color: var(--metin2); }
+    .c-bas { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 26px 0 10px; }
+    .c-bas h2 { margin: 0; font-size: 15px; font-weight: 600; }
+    .c-bas .anahtar { margin-left: auto; }
+    .c-bas select { max-width: 200px; }
+    #c-efektler { display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 8px; }
+    .c-efekt { display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 0 14px; border: 0; border-radius: 12px; background: var(--p1); font-weight: 500; text-align: left; line-height: 1.25; transition: background 0.25s, color 0.25s, transform 0.2s; }
+    .c-efekt:hover { background: var(--p2); }
+    .c-efekt kbd { min-width: 26px; text-align: center; }
+    .c-efekt.ac, .c-efekt.vur { background: var(--vurgu-z); color: var(--vurgu); }
+    .c-alt { display: grid; grid-template-columns: auto auto repeat(3, minmax(90px, 1fr)); gap: 10px 26px; align-items: center; padding: 12px 20px calc(14px + env(safe-area-inset-bottom)); background: var(--p1); }
+    #c-cal { width: 48px; height: 48px; padding: 0; border-radius: 50%; background: var(--vurgu); color: #17120a; }
+    @media (max-width: 1100px) { .c-alt { grid-template-columns: repeat(3, 1fr); } .c-alt > .sat { grid-column: 1 / 3; } }
+
+    .mobil { display: none !important; }
+    @media (max-width: 1420px) { #aralik-sure small, #aralik .genis { display: none; } }
+    /* Dar masaüstü ve tablet: ayarlar alta iner */
+    @media (max-width: 1240px) {
+      #app { grid-template: 56px minmax(0,1fr) 236px / 248px minmax(0,1fr); grid-template-areas: "ust ust" "kit orta" "kit alt"; }
+      .panel { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 0 28px; align-content: start; padding-top: 4px; }
+      .panel .bolum + .bolum { border-top: 0; }
+      .panel .tam { grid-column: 1 / -1; }
+      .adimlar { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+      #kayit-durum, .ust-yazi { display: none; }
+      #bildirim { bottom: 356px; }
+    }
+    @media (max-width: 820px) {
+      .mobil { display: inline-flex !important; }
+      .masa { display: none !important; }
+      #app { padding: 0; gap: 0; grid-template: 54px minmax(0,1fr) auto calc(66px + env(safe-area-inset-bottom)) / minmax(0,1fr); grid-template-areas: "ust" "orta" "alt" "tasima"; }
+      #orta, #alt { border-radius: 0; }
+      header { display: contents; }
+      .ust-cubuk { grid-area: ust; display: flex; align-items: center; justify-content: space-between; background: var(--p1); padding: 0 6px; min-width: 0; }
+      .ust-sol { flex: 1; }
+      #proje-ad { flex: 1; width: 0; }
+      .btn { min-height: 40px; }
+      .btn.simge { width: 40px; }
+      .tasima { grid-area: tasima; justify-content: space-between; background: var(--p1); border-top: 1px solid var(--cizgi); padding: 0 8px env(safe-area-inset-bottom); }
+      .tasima .etiketli { flex-direction: column; gap: 2px; width: 64px; min-height: 50px; padding: 0; font-size: 12px; }
+      #cal { width: 48px; height: 48px; margin: 0; }
+      .sure { margin: 0; }
+      .sure #toplam { display: none; }
+      #saat { min-width: 62px; }
+      #orta { grid-template: 50px minmax(0,1fr) 42px / 112px minmax(0,1fr); }
+      .araclar { padding: 0 3px; gap: 0; }
+      .araclar.tasan { mask-image: linear-gradient(90deg, #000 calc(100% - 34px), transparent); padding-right: 30px; }
+      .araclar > .btn:not(.simge) { flex-direction: column; gap: 2px; min-height: 46px; padding: 0 6px; font-size: 12px; }
+      .araclar .sag { gap: 0; }
+      .araclar .sag .btn.simge { width: 36px; }
+      .cetvel-kose .btn, .ozet-kose .btn { min-height: 32px; }
+      .ozet-kose { padding: 0; gap: 0; }
+      .ozet-kose .btn.simge { width: 37px; min-height: 40px; }
+      .araclar .dilim button { min-height: 36px; padding: 0 7px; font-size: 12.5px; }
+      .kbas { padding: 8px 6px 8px 8px; }
+      .kbas .sat { flex-wrap: wrap; }
+      .kbas input.kad { flex: 1 1 60%; }
+      .mini { width: 40px; height: 34px; }
+      #kit { position: fixed; inset: auto 0 0 0; height: min(78vh, 640px); z-index: 10; border-radius: 18px 18px 0 0; visibility: hidden; transform: translateY(100%); transition: transform 0.4s var(--egri), visibility 0.4s; box-shadow: 0 -20px 60px rgba(0,0,0,0.7); }
+      #kit.acik { visibility: visible; transform: none; }
+      .parca .btn { width: 42px; min-height: 42px; }
+      #alt { height: 44vh; border-top: 1px solid var(--cizgi); }
+      #alt.kapali { display: none; }
+      #aralik { left: 50%; bottom: 52px; max-width: calc(100% - 16px); }
+      #aralik .btn:not(.simge) { padding: 0 8px; } #aralik .tehlike svg { display: none; } #aralik-sure { padding: 0 6px; }
+      #bildirim { top: 62px; bottom: auto; }
+    }
+    @media (max-width: 820px) {
+      .c-ust, .c-govde, .c-alt { padding-left: 12px; padding-right: 12px; }
+      #c-bolumler, #c-efektler { grid-template-columns: 1fr 1fr; }
+      .c-bolum { min-height: 104px; padding: 12px 14px 16px; } .c-bolum b { font-size: 18px; }
+      .c-bas .anahtar { margin: 0; width: 100%; }
+      .c-alt { gap: 8px 14px; } .c-alt > .sat { grid-column: 1 / -1; } #c-zaman { grid-column: 1 / -1; }
+      .c-efekt kbd, .c-no { display: none; }
+      .m-is, .m-sec { min-height: 44px; } .m-is kbd { display: none; } .m-sec button { min-width: 44px; min-height: 40px; }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::after { animation: none !important; transition: none !important; } }
+  </style>
+</head>
+<body>
+
+<!-- Simgeler -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="s-cal" viewBox="0 0 24 24"><path class="d" d="M7 4.5v15l13-7.5z"/></symbol>
+  <symbol id="s-dur" viewBox="0 0 24 24"><path class="d" d="M6 5h4v14H6zM14 5h4v14h-4z"/></symbol>
+  <symbol id="s-bas" viewBox="0 0 24 24"><path d="M6 5v14"/><path class="d" d="M19 5v14L8.5 12z"/></symbol>
+  <symbol id="s-kayit" viewBox="0 0 24 24"><circle class="d" cx="12" cy="12" r="6.5"/></symbol>
+  <symbol id="s-dongu" viewBox="0 0 24 24"><path d="M17 3l3.5 3.5L17 10M20 6.5H8A4.5 4.5 0 0 0 3.5 11v1M7 21l-3.5-3.5L7 14M4 17.5h12a4.5 4.5 0 0 0 4.5-4.5v-1"/></symbol>
+  <symbol id="s-geri" viewBox="0 0 24 24"><path d="M8 5L4 9l4 4M4 9h10a6 6 0 0 1 0 12h-3"/></symbol>
+  <symbol id="s-ileri" viewBox="0 0 24 24"><path d="M16 5l4 4-4 4M20 9H10a6 6 0 0 0 0 12h3"/></symbol>
+  <symbol id="s-bol" viewBox="0 0 24 24"><path d="M12 3v18M4 7h4M4 12h4M4 17h4M16 7h4M16 12h4M16 17h4"/></symbol>
+  <symbol id="s-cogalt" viewBox="0 0 24 24"><path d="M9 9h11v11H9zM15 9V4H4v11h5"/></symbol>
+  <symbol id="s-sil" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6.5 7l1 13h9l1-13M10 11v5M14 11v5"/></symbol>
+  <symbol id="s-miknatis" viewBox="0 0 24 24"><path d="M5 4v8a7 7 0 0 0 14 0V4h-4.5v8a2.5 2.5 0 0 1-5 0V4zM5 8h4.5M14.5 8H19"/></symbol>
+  <symbol id="s-tik" viewBox="0 0 24 24"><path d="M8.500 3h7L19 21H5zM12 15l6-9M6.500 15h11"/></symbol>
+  <symbol id="s-arti" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="s-eksi" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+  <symbol id="s-sigdir" viewBox="0 0 24 24"><path d="M3 5v14M21 5v14M7 12h10M10 9l-3 3 3 3M14 9l3 3-3 3"/></symbol>
+  <symbol id="s-isaret" viewBox="0 0 24 24"><path d="M6 21V4h12l-3.500 4L18 12H6"/></symbol>
+  <symbol id="s-egri" viewBox="0 0 24 24"><path d="M4 18l5-8 5 4 6-9"/><circle class="d" cx="9" cy="10" r="2"/><circle class="d" cx="14" cy="14" r="2"/></symbol>
+  <symbol id="s-kit" viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6.500" cy="18" r="2.500"/><circle cx="17.500" cy="16" r="2.500"/></symbol>
+  <symbol id="s-asagi" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+  <symbol id="s-kes" viewBox="0 0 24 24"><circle cx="6" cy="6.500" r="2.500"/><circle cx="6" cy="17.500" r="2.500"/><path d="M8 8l12 10M8 16L20 6"/></symbol>
+  <symbol id="s-ev" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+  <symbol id="s-sus" viewBox="0 0 24 24"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM16 9.500l5 5M21 9.500l-5 5"/></symbol>
+  <symbol id="s-solo" viewBox="0 0 24 24"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><path d="M4 14.500h3V20H5.500A1.500 1.500 0 0 1 4 18.500zM20 14.500h-3V20h1.500a1.500 1.500 0 0 0 1.500-1.500z"/></symbol>
+  <symbol id="s-carpi" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="s-ara" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.500"/><path d="M16 16l4.500 4.500"/></symbol>
+  <symbol id="s-yukle" viewBox="0 0 24 24"><path d="M12 15V4M7.500 8.500L12 4l4.500 4.500M4 16v2.500A1.500 1.500 0 0 0 5.500 20h13a1.500 1.500 0 0 0 1.500-1.500V16"/></symbol>
+  <symbol id="s-indir" viewBox="0 0 24 24"><path d="M12 4v11M7.500 10.500L12 15l4.500-4.500M4 16v2.500A1.500 1.500 0 0 0 5.500 20h13a1.500 1.500 0 0 0 1.500-1.500V16"/></symbol>
+  <symbol id="s-klasor" viewBox="0 0 24 24"><path d="M3.500 18V6.500A1.500 1.500 0 0 1 5 5h4l2.500 2.500H19A1.500 1.500 0 0 1 20.500 9v9a1.500 1.500 0 0 1-1.500 1.500H5A1.500 1.500 0 0 1 3.500 18z"/></symbol>
+  <symbol id="s-ayar" viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.500"/><circle cx="8" cy="17" r="2.500"/></symbol>
+  <symbol id="s-bolum" viewBox="0 0 24 24"><path d="M12 3v18M3.500 8.500H8v7H3.500M20.500 8.500H16v7h4.500"/></symbol>
+  <symbol id="s-canli" viewBox="0 0 24 24"><path d="M4 4h7v7H4zM13.500 4h6.500v7h-6.500zM4 13.500h7V20H4zM13.500 13.500h6.500V20h-6.500z"/></symbol>
+  <symbol id="s-etiket" viewBox="0 0 24 24"><path d="M4 11.500V5a1 1 0 0 1 1-1h6.500l8.200 8.200a1.200 1.200 0 0 1 0 1.700l-5.800 5.800a1.200 1.200 0 0 1-1.700 0z"/><circle class="d" cx="8.300" cy="8.300" r="1.300"/></symbol>
+</defs></svg>
+
+<div id="app">
+  <header>
+    <div class="ust-cubuk ust-sol">
+      <a class="btn sade simge" href="../index.html" title="Ana menüye dön" aria-label="Ana menüye dön"><svg class="i"><use href="#s-ev"/></svg></a>
+      <input id="proje-ad" aria-label="Proje adı" maxlength="80" spellcheck="false">
+      <span id="kayit-durum" class="masa"></span>
+      <button class="btn sade simge" id="geri" title="Geri al (Ctrl+Z)" aria-label="Geri al"><svg class="i"><use href="#s-geri"/></svg></button>
+      <button class="btn sade simge" id="ileri" title="Yinele (Ctrl+Y)" aria-label="Yinele"><svg class="i"><use href="#s-ileri"/></svg></button>
+      <button class="btn sade simge mobil" data-tikla="yardim" aria-label="Yardım">?</button>
+      <button class="btn sade simge mobil" data-tikla="canli-ac" aria-label="Canlı mod"><svg class="i"><use href="#s-canli"/></svg></button>
+      <button class="btn sade simge mobil" data-tikla="projeler" aria-label="Projeler"><svg class="i"><use href="#s-klasor"/></svg></button>
+      <button class="btn asil simge mobil" data-tikla="aktar" aria-label="Dışa aktar"><svg class="i"><use href="#s-indir"/></svg></button>
+    </div>
+    <div class="tasima">
+      <button class="btn sade etiketli mobil" id="kit-ac"><svg class="i"><use href="#s-kit"/></svg>Müzikler</button>
+      <button class="btn sade simge" id="basa" title="Başa dön (Home)" aria-label="Başa dön"><svg class="i"><use href="#s-bas"/></svg></button>
+      <button class="btn" id="cal" title="Çal / durdur (Boşluk)" aria-label="Çal"><svg class="i"><use href="#s-cal"/></svg></button>
+      <button class="btn sade simge masa" id="bolge-dongu" title="Seçili aralığı ya da bölümü döngüde çal (L)" aria-label="Seçili aralığı ya da bölümü döngüde çal"><svg class="i"><use href="#s-dongu"/></svg></button>
+      <button class="btn sade simge masa" id="kayit" title="Mikrofondan kaydet" aria-label="Mikrofondan kaydet"><svg class="i"><use href="#s-kayit"/></svg></button>
+      <span class="sure"><span id="saat" role="timer">0:00.0</span><span id="toplam"> / 0:00</span></span>
+      <button class="btn sade etiketli mobil" id="alt-ac"><svg class="i"><use href="#s-ayar"/></svg>Ayarlar</button>
+    </div>
+    <div class="ust-sag masa">
+      <button class="btn sade simge" id="yardim" title="Kısayollar ve ipuçları (?)" aria-label="Kısayollar ve ipuçları">?</button>
+      <button class="btn" id="canli-ac" title="Oyun sırasında: büyük düğmelerle bölüm ve efekt çal (C)"><svg class="i"><use href="#s-canli"/></svg>Canlı mod</button>
+      <button class="btn sade" id="projeler" title="Projeler" aria-label="Projeler"><svg class="i"><use href="#s-klasor"/></svg><span class="ust-yazi">Projeler</span></button>
+      <button class="btn asil" id="aktar"><svg class="i"><use href="#s-indir"/></svg>Dışa aktar</button>
+    </div>
+  </header>
+
+  <aside id="kit" aria-label="Müzik kitaplığı">
+    <div class="kit-ust">
+      <div class="ara-kutu"><svg class="i"><use href="#s-ara"/></svg><input id="ara" type="search" placeholder="Müzik ara" aria-label="Müzik ara"></div>
+      <div class="dilim" id="kit-tur" role="group" aria-label="Kitaplık türü">
+        <button data-tur="muzik" aria-pressed="true">Müzikler</button><button data-tur="efekt" aria-pressed="false">Efektler</button><button data-tur="benim" aria-pressed="false">Benim</button>
+      </div>
+    </div>
+    <div class="cipler" id="kit-etiket" role="group" aria-label="Ruh hali" hidden></div>
+    <div class="kit-liste kaydir" id="kit-liste"></div>
+    <div class="kit-alt">
+      <label class="anahtar" title="Eklenen parça bir öncekinin sonuna yumuşak geçişle bağlanır"><span>Eklerken geçiş yap</span><input type="checkbox" id="gecisle" checked></label>
+      <button class="btn" id="yukle"><svg class="i"><use href="#s-yukle"/></svg>Bilgisayardan ekle</button>
+      <input type="file" id="dosya" accept="audio/*" multiple hidden>
+    </div>
+  </aside>
+
+  <section id="orta" aria-label="Zaman çizgisi">
+    <div class="araclar" id="araclar">
+      <button class="btn sade" data-is="bol" title="İmleçten böl (S)"><svg class="i"><use href="#s-bol"/></svg>Böl</button>
+      <button class="btn sade" data-is="dongu" title="Klibi döngüye al (O)"><svg class="i"><use href="#s-dongu"/></svg>Döngüye al</button>
+      <button class="btn sade" data-is="cogalt" title="Çoğalt (D)"><svg class="i"><use href="#s-cogalt"/></svg>Çoğalt</button>
+      <button class="btn sade tehlike" data-is="sil" title="Sil (Delete)"><svg class="i"><use href="#s-sil"/></svg>Sil</button>
+      <span class="bosluk"></span>
+      <div class="sag">
+        <div class="tempo" id="tempo" hidden><label for="bpm">BPM</label><input class="sayi" id="bpm" type="number" min="40" max="240" step="0.1"><button class="btn sade simge" id="metronom" title="Metronom (K)" aria-label="Metronom"><svg class="i"><use href="#s-tik"/></svg></button></div>
+        <div class="dilim" id="cetvel-tur" role="group" aria-label="Cetvel"><button data-olcu="0" aria-pressed="true" title="Cetvel dakika ve saniye gösterir">Süre</button><button data-olcu="1" aria-pressed="false" title="Cetvel müzik ölçülerini gösterir; tempo ayarı açılır">Ölçü</button></div>
+        <button class="btn sade simge" data-is="isaret" title="İmlece işaret koy (M)" aria-label="İmlece işaret koy"><svg class="i"><use href="#s-isaret"/></svg></button>
+        <button class="btn sade simge" id="miknatis" title="Kenarlara yapış (N)" aria-label="Kenarlara yapış"><svg class="i"><use href="#s-miknatis"/></svg></button>
+      </div>
+    </div>
+    <div id="basliklar">
+      <div class="cetvel-kose"><button class="btn sade" id="kanal-ekle" title="Yeni kanal ekle"><svg class="i"><use href="#s-arti"/></svg>Kanal</button><button class="btn sade" data-is="bolum" title="İmlecin olduğu yerden yeni bölüm başlat (B)"><svg class="i"><use href="#s-arti"/></svg>Bölüm</button></div>
+      <div id="baslik-ic"></div>
+    </div>
+    <div id="sahne">
+      <canvas id="tuval"></canvas>
+      <canvas id="ust-tuval"></canvas>
+      <div id="bos-sahne">
+        <div class="bos-dalga" aria-hidden="true"></div>
+        <h2>İlk müziğini ekle</h2>
+        <p>Kitaplıktan bir parçayı buraya sürükle ya da yanındaki + düğmesine bas.</p>
+        <div class="sat"><button class="btn asil mobil" data-tikla="kit-ac">Kitaplığı aç</button><button class="btn" data-tikla="yukle"><svg class="i"><use href="#s-yukle"/></svg>Bilgisayardan ekle</button></div>
+      </div>
+    </div>
+    <div class="ozet-kose">
+      <button class="btn sade simge" data-is="uzak" title="Uzaklaş (−)" aria-label="Uzaklaş"><svg class="i"><use href="#s-eksi"/></svg></button>
+      <button class="btn sade simge" data-is="yakin" title="Yakınlaş (+)" aria-label="Yakınlaş"><svg class="i"><use href="#s-arti"/></svg></button>
+      <button class="btn sade simge" data-is="sigdir" title="Tümünü sığdır (F)" aria-label="Tümünü sığdır"><svg class="i"><use href="#s-sigdir"/></svg></button>
+    </div>
+    <div id="ozet"><canvas id="ozet-tuval"></canvas></div>
+    <div id="aralik" role="toolbar" aria-label="Seçili aralık" hidden>
+      <span id="aralik-sure"></span>
+      <button class="btn" data-is="bolgeDongu" id="aralik-dongu" title="Döngüde çal" aria-label="Döngüde çal"><svg class="i"><use href="#s-dongu"/></svg><span class="genis">Döngüde çal</span></button>
+      <button class="btn" data-is="bolgeBolum" title="Bu aralığı bir bölüm yapar">Bölüm yap</button>
+      <button class="btn tehlike" data-is="bolgeKes" title="Aralığı bütün kanallardan çıkarır, arkasını öne çeker"><svg class="i"><use href="#s-kes"/></svg>Kesip at</button>
+      <button class="btn" data-is="bolgeTut" title="Yalnızca bu aralığı bırakır, gerisini siler">Bunu tut</button>
+      <button class="btn simge" data-is="bolgeKapat" title="Seçimi kaldır (Esc)" aria-label="Seçimi kaldır"><svg class="i"><use href="#s-carpi"/></svg></button>
+    </div>
+  </section>
+
+  <section id="alt" aria-label="Ayarlar">
+    <div class="alt-ust"><div class="dilim" role="tablist">
+      <button class="sekme" role="tab" data-p="bolum" aria-selected="false" aria-controls="p-bolum">Bölüm</button>
+      <button class="sekme" role="tab" data-p="klip" aria-selected="true" aria-controls="p-klip">Klip</button>
+      <button class="sekme" role="tab" data-p="gecis" aria-selected="false" aria-controls="p-gecis">Geçiş</button>
+      <button class="sekme" role="tab" data-p="kanal" aria-selected="false" aria-controls="p-kanal">Kanal</button>
+    </div></div>
+    <div class="panel kaydir" id="p-bolum" role="tabpanel" hidden></div>
+    <div class="panel kaydir" id="p-klip" role="tabpanel"></div>
+    <div class="panel kaydir" id="p-gecis" role="tabpanel" hidden></div>
+    <div class="panel kaydir" id="p-kanal" role="tabpanel" hidden></div>
+  </section>
+</div>
+
+<div id="menu" role="menu" aria-label="İşlemler" hidden></div>
+
+<section id="canli" role="dialog" aria-label="Canlı mod" hidden>
+  <div class="c-ust"><div><b id="c-ad"></b><span id="c-durum" role="status"></span></div><button class="btn" id="c-kapat" data-c="kapat">Düzenlemeye dön</button></div>
+  <div class="c-govde kaydir">
+    <div id="c-bolumler"></div>
+    <div class="c-bas"><h2>Efektler</h2><select id="c-ekle" aria-label="Efektlere ses ekle" hidden></select><button class="btn sade" id="c-duzen" data-c="duzen">Düzenle</button><label class="anahtar"><span>Efekt çalarken müziği kıs</span><input type="checkbox" id="c-kis"></label></div>
+    <div id="c-efektler"></div>
+  </div>
+  <div class="c-alt">
+    <div class="sat"><button class="btn" id="c-cal" data-c="cal" aria-label="Çal"></button><button class="btn" id="c-birak" data-c="birak" title="Bölüm bitince müzik kaldığı yerden devam eder (Geri tuşu)">Döngüden çık</button><button class="btn" data-c="sustur" title="Müziği 4 saniyede susturur">Yavaşça sustur</button></div>
+    <div id="c-zaman"></div>
+    <label class="ayar"><span>Geçiş</span><output></output><input type="range" id="c-gecis" min="0" max="6" step="0.1"></label>
+    <label class="ayar"><span>Müzik</span><output>%100</output><input type="range" id="c-ses" min="0" max="1" step="0.01" value="1"></label>
+    <label class="ayar"><span>Efektler</span><output>%90</output><input type="range" id="c-efses" min="0" max="1" step="0.01" value="0.9"></label>
+  </div>
+</section>
+
+<dialog id="d-aktar" aria-labelledby="d-aktar-b">
+  <h2 id="d-aktar-b">Dışa aktar</h2>
+  <fieldset id="f-aralik"><legend>Ne kadarı</legend>
+    <label><input type="radio" name="aralik" value="tum" checked><span>Projenin tamamı</span></label>
+    <label><input type="radio" name="aralik" value="bolge"><span>Seçili aralık<small>Zaman çizgisinde seçtiğin bölüm.</small></span></label>
+    <label><input type="radio" name="aralik" value="dongu"><span>Seçili aralık, dikişsiz döngü<small>Yankılar başa sarılır; dosya tekrar tekrar çalınca ek yeri duyulmaz.</small></span></label>
+  </fieldset>
+  <fieldset id="f-bicim"><legend>Dosya türü</legend>
+    <label><input type="radio" name="bicim" value="wav" checked><span>WAV<small>Kayıpsız, dakikası yaklaşık 10 MB. Döngü için en doğrusu.</small></span></label>
+    <label><input type="radio" name="bicim" value="mp3"><span>MP3<small>Küçük dosya, dakikası yaklaşık 1,4 MB. Her yerde açılır.</small></span></label>
+    <label id="ogg-sec"><input type="radio" name="bicim" value="ogg"><span>OGG<small>Küçük dosya, dakikası yaklaşık 1,2 MB. Discord ve tarayıcılar açar.</small></span></label>
+  </fieldset>
+  <progress id="aktar-cubuk" max="1" value="0" aria-label="İlerleme" hidden></progress>
+  <div class="bilgi" id="aktar-durum" role="status"></div>
+  <div class="alt"><button class="btn" id="aktar-kapat" data-kapat>Vazgeç</button><button class="btn asil" id="aktar-basla">Dosyayı oluştur</button></div>
+</dialog>
+
+<dialog id="d-proje" aria-labelledby="d-proje-b">
+  <h2 id="d-proje-b">Projeler</h2>
+  <p class="bilgi" style="margin-bottom:12px">Projeler bu tarayıcıda kendiliğinden saklanır. Başka bilgisayara taşımak için dosya olarak indir.</p>
+  <div id="proje-liste"></div>
+  <div class="alt">
+    <input type="file" id="proje-dosya" accept=".json,application/json" hidden>
+    <button class="btn" id="proje-ac">Dosyadan aç</button>
+    <button class="btn" id="proje-indir">Bu projeyi indir</button>
+    <button class="btn" id="proje-yeni">Yeni proje</button>
+    <button class="btn asil" data-kapat>Kapat</button>
+  </div>
+</dialog>
+
+<dialog id="d-yardim" aria-labelledby="d-yardim-b">
+  <h2 id="d-yardim-b">Kısayollar ve ipuçları</h2>
+  <dl class="tuslar dokunma">
+    <dt>Üstteki süre cetvelinde sürükle</dt><dd>Aralık seç: kes, döngüde çal ya da yalnız onu tut</dd>
+    <dt>Dalganın üstünde sürükle</dt><dd>Zaman çizgisini kaydır</dd>
+    <dt>Bir yere dokun</dt><dd>İmleci oraya getir, klibi seç</dd>
+    <dt>Klibin renkli başlığını sürükle</dt><dd>Klibi taşı</dd>
+    <dt>Seçili klibin kenarını sürükle</dt><dd>Kırp; sağ üst köşe döngüyle uzatır</dd>
+    <dt>Üst üste getir</dt><dd>Aynı kanaldaki iki klip arasında geçiş oluşur</dd>
+    <dt>Cetvelin altındaki şeride dokun</dt><dd>Müziği bölümlere ayır; döngü simgesi bölümü durmadan çalar</dd>
+    <dt>Klibe ya da bölüme basılı tut</dt><dd>İşlem menüsü: döngü, böl, kopyala, sil</dd>
+    <dt>Alttaki − ve +</dt><dd>Uzaklaş, yakınlaş; yanındaki düğme hepsini sığdırır</dd>
+  </dl>
+  <dl class="tuslar fare">
+    <dt>Dalganın üstünde sürükle</dt><dd>Aralık seç: kes, döngüde çal ya da yalnız onu tut</dd>
+    <dt>Klibin başlığını sürükle</dt><dd>Klibi taşı (Alt ile kopyala)</dd>
+    <dt>Klibin kenarını sürükle</dt><dd>Kırp; sağ üst köşe döngüyle uzatır</dd>
+    <dt>Üst üste getir</dt><dd>Aynı kanaldaki iki klip arasında geçiş oluşur</dd>
+    <dt>Klibe ya da bölüme sağ tıkla</dt><dd>İşlem menüsü: döngü, böl, kopyala, sil</dd>
+    <dt><kbd>Boşluk</kbd></dt><dd>Çal / durdur</dd>
+    <dt><kbd>B</kbd></dt><dd>İmleçten yeni bölüm başlat</dd>
+    <dt><kbd>1</kbd> – <kbd>9</kbd></dt><dd>O bölüme geç; çalarken geçiş yumuşak olur</dd>
+    <dt><kbd>C</kbd></dt><dd>Canlı mod</dd>
+    <dt><kbd>S</kbd></dt><dd>İmleçten böl</dd>
+    <dt><kbd>O</kbd></dt><dd>Klibi döngüye al</dd>
+    <dt><kbd>L</kbd></dt><dd>Seçili aralığı ya da imlecin bölümünü döngüde çal</dd>
+    <dt><kbd>D</kbd></dt><dd>Çoğalt</dd>
+    <dt><kbd>Delete</kbd></dt><dd>Sil</dd>
+    <dt><kbd>Esc</kbd></dt><dd>Aralık seçimini kaldır</dd>
+    <dt><kbd>Ctrl Z</kbd> <kbd>Ctrl Y</kbd></dt><dd>Geri al / yinele</dd>
+    <dt><kbd>Ctrl C</kbd> <kbd>Ctrl V</kbd></dt><dd>Kopyala / imlece yapıştır</dd>
+    <dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>Klibi 10 ms kaydır (Shift ile 1 sn)</dd>
+    <dt><kbd>Ctrl</kbd> + tekerlek</dt><dd>Yakınlaş (Shift + tekerlek yana kaydırır)</dd>
+    <dt><kbd>M</kbd></dt><dd>İşaret koy; adını çift tıklayarak değiştir</dd>
+  </dl>
+  <div class="alt"><button class="btn asil" data-kapat>Kapat</button></div>
+</dialog>
+
+<div id="bildirim" role="status" aria-live="polite"></div>
+
+<script src="motor.js"></script>
+<script src="atolye.js"></script>
+<script src="../splash-cursor.js"></script>
+</body>
+</html>
